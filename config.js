@@ -1,11 +1,11 @@
 window.SITE = {
-  owner:     '006_µ°Ğ¡ºì',
+  owner:     'malldog54188',
   repo:      'malldog54188.github.io',
   branch:    'main',
   postsDir:  'posts',
   indexFile: 'index.md',
-  title:     '006_µ°Ğ¡ºì',
-  tagline:   '¶ÀÁ¢ai¿ª·¢Õß ¡¤ ²»ËµÁËÎÒÒªÔÚÓÃdeepseekÁË'
+  title:     '006_è›‹å°çº¢',
+  tagline:   'ç‹¬ç«‹aiå¼€å‘è€… Â· ä¸è¯´äº†æˆ‘è¦åœ¨ç”¨deepseekäº†'
 };
 
 window.Blog = {
