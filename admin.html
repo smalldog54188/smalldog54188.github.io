@@ -1,11 +1,74 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>管理员后台</title>
-<link rel="stylesheet" href="style.css">
+<style>
+  :root {
+    --paper: #faf9f5;
+    --ink:   #141413;
+    --rule:  rgba(20, 20, 19, .18);
+    --muted: rgba(20, 20, 19, .55);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #141413;
+      --ink:   #faf9f5;
+      --rule:  rgba(250, 249, 245, .18);
+      --muted: rgba(250, 249, 245, .55);
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    background-color: var(--paper) !important; color: var(--ink) !important;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Songti SC", "SimSun", "Noto Serif SC", serif !important;
+    font-size: 1.0625rem; line-height: 1.78; letter-spacing: .01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 38rem; margin: 0 auto; padding: 0 1.75rem; }
+  main { flex: 1; }
+  a { color: inherit; text-decoration: underline; text-underline-offset: .22em; padding: .06em .16em; margin: 0 -.16em; transition: background-color .18s, color .18s; }
+  a:hover, a:focus-visible { background: var(--ink); color: var(--paper); text-decoration: none; outline: none; }
+  header { padding: clamp(3rem, 10vh, 5rem) 0 2rem; }
+  h1 { margin: 0 0 .5rem; font-size: clamp(2rem, 7vw, 2.75rem); font-weight: 400; line-height: 1.15; letter-spacing: -.015em; }
+  .tagline { margin: 0; color: var(--muted); }
+  main p { margin: 0 0 1.35em; }
+  footer { margin-top: 4.5rem; padding: 1.5rem 0 3rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); }
+  footer p { margin: 0; }
+
+  .section-title { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 3rem 0 1rem; font-weight: 400; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+  .post-list { list-style: none; margin: 0; padding: 0; }
+  .post-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: .55rem 0; border-bottom: 1px solid var(--rule); }
+  .post-list li:last-child { border-bottom: none; }
+  .post-list a { text-decoration: none; }
+  .post-list time { font-size: .85rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); }
+
+  .field { margin-bottom: 1.25rem; }
+  .field label { display: block; font-size: .85rem; letter-spacing: .06em; color: var(--muted); margin-bottom: .4rem; }
+  input[type=text], input[type=password], input[type=date], textarea { width: 100%; font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 2px; padding: .6em .75em; }
+  input:focus, textarea:focus { outline: none; border-color: var(--ink); }
+  textarea { resize: vertical; line-height: 1.6; }
+
+  button { font: inherit; cursor: pointer; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); border-radius: 2px; padding: .55em 1.4em; transition: opacity .18s; }
+  button:hover { opacity: .8; }
+  button.ghost { background: transparent; color: var(--ink); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+
+  .check { display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--muted); }
+  .msg { margin-top: 1rem; font-size: .9rem; min-height: 1.4em; color: var(--muted); }
+  .msg.ok  { color: var(--ink); }
+  .msg.err { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+  .hint { font-size: .85rem; color: var(--muted); margin: -.4rem 0 0; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+  .tabs button { background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); padding: .5em .2em; margin-bottom: -1px; border-radius: 0; }
+  .tabs button:hover { opacity: 1; color: var(--ink); }
+  .tabs button.active { color: var(--ink); border-bottom-color: var(--ink); }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -15,7 +78,6 @@
   </header>
 
   <main>
-    <!-- ===== 登录 ===== -->
     <section id="login-view">
       <p>使用 GitHub Fine-grained PAT 登录。令牌只保存在你自己的浏览器中，不会写入任何网站源码。</p>
       <div class="field">
@@ -35,7 +97,6 @@
       </p>
     </section>
 
-    <!-- ===== 已登录 ===== -->
     <section id="editor-view" hidden>
       <p class="msg" id="who"></p>
 
@@ -44,7 +105,6 @@
         <button id="tab-home">首页</button>
       </div>
 
-      <!-- ---- 文章面板 ---- -->
       <div id="panel-posts">
         <div class="field">
           <label for="title">标题</label>
@@ -66,7 +126,6 @@
         <ul class="post-list" id="admin-list"></ul>
       </div>
 
-      <!-- ---- 首页面板 ---- -->
       <div id="panel-home" hidden>
         <div class="field">
           <label for="h-title">站点标题</label>
@@ -95,8 +154,15 @@
   <footer><p><a href="index.html">← 返回首页</a></p></footer>
 </div>
 
-<script src="config.js"></script>
 <script>
+const SITE = {
+  owner: 'malldog54188',
+  repo: 'malldog54188.github.io',
+  branch: 'main',
+  postsDir: 'posts',
+  indexFile: 'index.md'
+};
+
 let token = '';
 const $ = id => document.getElementById(id);
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
@@ -126,10 +192,7 @@ function b64decode(b64) {
 }
 
 function slugify(s) {
-  return s.trim().toLowerCase()
-    .replace(/[^\w\u4e00-\u9fa5]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 50);
+  return s.trim().toLowerCase().replace(/[^\w\u4e00-\u9fa5]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
 }
 
 function authHeaders() {
@@ -142,7 +205,6 @@ function authHeaders() {
 
 const apiBase = () => `https://api.github.com/repos/${SITE.owner}/${SITE.repo}/contents/`;
 
-/* 读取某个文件，存在返回 { sha, text }，不存在返回 null */
 async function readFile(path) {
   const res = await fetch(apiBase() + encPath(path) + `?ref=${SITE.branch}`, { headers: authHeaders() });
   if (res.status === 404) return null;
@@ -151,14 +213,9 @@ async function readFile(path) {
   return { sha: info.sha, text: b64decode(info.content) };
 }
 
-/* 写入（新建或覆盖）文件 */
 async function writeFile(path, text, message) {
   const existing = await readFile(path);
-  const body = {
-    message,
-    content: b64encode(text),
-    branch: SITE.branch
-  };
+  const body = { message, content: b64encode(text), branch: SITE.branch };
   if (existing) body.sha = existing.sha;
 
   const res = await fetch(apiBase() + encPath(path), {
@@ -172,7 +229,6 @@ async function writeFile(path, text, message) {
   }
 }
 
-/* ---------- 登录 ---------- */
 async function login() {
   token = $('token').value.trim();
   if (!token) return setMsg('login-msg', '✕ 请输入令牌', 'err');
@@ -185,11 +241,8 @@ async function login() {
     if (!res.ok) throw new Error(res.status === 401 ? '令牌无效或已过期' : 'HTTP ' + res.status);
     const user = await res.json();
 
-    const repoRes = await fetch(
-      `https://api.github.com/repos/${SITE.owner}/${SITE.repo}`,
-      { headers: authHeaders() }
-    );
-    if (!repoRes.ok) throw new Error('无法访问仓库 ' + SITE.owner + '/' + SITE.repo);
+    const repoRes = await fetch(`https://api.github.com/repos/${SITE.owner}/${SITE.repo}`, { headers: authHeaders() });
+    if (!repoRes.ok) throw new Error('无法访问仓库 ' + SITE.owner + '/' + SITE.repo + '。请检查 owner 和 repo 是否填对');
     const repoInfo = await repoRes.json();
     if (repoInfo.permissions && repoInfo.permissions.push === false) {
       throw new Error('该令牌对此仓库没有写入权限');
@@ -221,21 +274,15 @@ function logout() {
   location.reload();
 }
 
-/* ---------- Tab 切换 ---------- */
 $('tab-posts').addEventListener('click', () => {
-  $('tab-posts').classList.add('active');
-  $('tab-home').classList.remove('active');
-  $('panel-posts').hidden = false;
-  $('panel-home').hidden = true;
+  $('tab-posts').classList.add('active'); $('tab-home').classList.remove('active');
+  $('panel-posts').hidden = false; $('panel-home').hidden = true;
 });
 $('tab-home').addEventListener('click', () => {
-  $('tab-home').classList.add('active');
-  $('tab-posts').classList.remove('active');
-  $('panel-home').hidden = false;
-  $('panel-posts').hidden = true;
+  $('tab-home').classList.add('active'); $('tab-posts').classList.remove('active');
+  $('panel-home').hidden = false; $('panel-posts').hidden = true;
 });
 
-/* ---------- 发布文章 ---------- */
 async function publish() {
   const title = $('title').value.trim();
   const date  = $('date').value || todayISO();
@@ -258,11 +305,8 @@ async function publish() {
     if (existing) throw new Error('已存在同名文章，请修改标题或日期');
 
     await writeFile(path, content, `post: ${title}`);
-
     setMsg('pub-msg', '✓ 已提交。GitHub Pages 通常需要 1–2 分钟生效。', 'ok');
-    $('title').value = '';
-    $('body').value = '';
-    $('date').value = todayISO();
+    $('title').value = ''; $('body').value = ''; $('date').value = todayISO();
     loadAdminList();
   } catch (e) {
     setMsg('pub-msg', '✕ ' + e.message, 'err');
@@ -271,14 +315,12 @@ async function publish() {
   }
 }
 
-/* ---------- 已发布文章列表 ---------- */
 async function loadAdminList() {
   const list = $('admin-list');
-  const esc = Blog.escapeHtml;
   list.innerHTML = '<li><span class="empty">加载中…</span></li>';
 
   try {
-    const res = await fetch(Blog.contentsUrl(), { headers: authHeaders() });
+    const res = await fetch(`https://api.github.com/repos/${SITE.owner}/${SITE.repo}/contents/${SITE.postsDir}?ref=${SITE.branch}`, { headers: authHeaders() });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const files = (await res.json()).filter(f => f.type === 'file' && f.name.endsWith('.md'));
 
@@ -287,65 +329,52 @@ async function loadAdminList() {
       return;
     }
 
-    const results = await Promise.allSettled(files.map(async f => {
-      const r = await fetch(Blog.rawUrl(f.name));
-      const text = await r.text();
-      const { data } = Blog.parseFrontmatter(text);
-      return {
-        file: f.name,
-        title: data.title || f.name.replace(/\.md$/, ''),
-        date: data.date || (f.name.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0]
-      };
-    }));
-
-    const items = results.filter(r => r.status === 'fulfilled').map(r => r.value);
-    items.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.file.localeCompare(a.file));
-
-    list.innerHTML = items.map(p => `
+    list.innerHTML = files.map(f => `
       <li>
-        <a href="post.html?f=${encodeURIComponent(p.file)}" target="_blank" rel="noopener">${esc(p.title)}</a>
-        <time>${esc(p.date || '')}</time>
+        <a href="post.html?f=${encodeURIComponent(f.name)}" target="_blank" rel="noopener">${f.name.replace('.md', '')}</a>
       </li>`).join('');
   } catch (e) {
-    list.innerHTML = `<li><span class="empty">加载失败（${esc(e.message)}）</span></li>`;
+    list.innerHTML = `<li><span class="empty">加载失败（${e.message}）</span></li>`;
   }
 }
 
-/* ---------- 首页表单：读取 ---------- */
 async function loadHomeForm() {
   setMsg('home-msg', '');
   try {
     const file = await readFile(SITE.indexFile);
     if (file) {
-      const { data, body } = Blog.parseFrontmatter(file.text);
-      $('h-title').value   = data.title   || '';
-      $('h-tagline').value = data.tagline || '';
-      $('h-body').value    = body.trim();
+      const text = file.text;
+      const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+      if (m) {
+        const data = {};
+        m[1].split(/\r?\n/).forEach(line => {
+          const i = line.indexOf(':');
+          if (i >= 0) data[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+        });
+        $('h-title').value = data.title || '';
+        $('h-tagline').value = data.tagline || '';
+        $('h-body').value = m[2].trim();
+      } else {
+        $('h-body').value = text;
+      }
     } else {
-      // 仓库里还没有 index.md，给一个初始模板
-      $('h-title').value   = SITE.title;
-      $('h-tagline').value = SITE.tagline;
-      $('h-body').value    =
-        '你好，我是「你的名字」。这里是我的个人主页。\n\n- [邮箱](mailto:you@example.com)\n- [GitHub](https://github.com/yourname)';
+      $('h-title').value = '我的主页';
+      $('h-tagline').value = '独立开发者';
     }
   } catch (e) {
-    setMsg('home-msg', '✕ 读取首页失败：' + e.message, 'err');
+    setMsg('home-msg', '✕ 读取失败：' + e.message, 'err');
   }
 }
 
-/* ---------- 首页表单：保存 ---------- */
 async function saveHome() {
-  const title   = $('h-title').value.trim();
+  const title = $('h-title').value.trim();
   const tagline = $('h-tagline').value.trim();
-  const body    = $('h-body').value.trim();
+  const body = $('h-body').value.trim();
   const btn = $('save-home-btn');
 
   if (!title) return setMsg('home-msg', '✕ 站点标题不能为空', 'err');
 
-  const content =
-    `---\ntitle: ${title}\n` +
-    (tagline ? `tagline: ${tagline}\n` : '') +
-    `---\n\n${body}\n`;
+  const content = `---\ntitle: ${title}\n` + (tagline ? `tagline: ${tagline}\n` : '') + `---\n\n${body}\n`;
 
   btn.disabled = true;
   setMsg('home-msg', '保存中…');
@@ -360,14 +389,12 @@ async function saveHome() {
   }
 }
 
-/* ---------- 事件绑定 ---------- */
 $('login-btn').addEventListener('click', login);
 $('token').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('publish-btn').addEventListener('click', publish);
 $('save-home-btn').addEventListener('click', saveHome);
 $('logout-btn').addEventListener('click', logout);
 
-/* ---------- 自动恢复登录 ---------- */
 const saved = localStorage.getItem('gh_token');
 if (saved) {
   token = saved;
@@ -376,10 +403,7 @@ if (saved) {
   fetch('https://api.github.com/user', { headers: authHeaders() })
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(u => enterEditor(u.login))
-    .catch(() => {
-      token = '';
-      localStorage.removeItem('gh_token');
-    });
+    .catch(() => { token = ''; localStorage.removeItem('gh_token'); });
 }
 </script>
 </body>
